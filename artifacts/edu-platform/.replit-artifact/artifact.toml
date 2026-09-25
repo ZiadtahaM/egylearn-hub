@@ -1,0 +1,30 @@
+kind = "web"
+previewPath = "/"
+title = "EduMisr - Online Education Platform"
+version = "1.0.0"
+id = "artifacts/edu-platform"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 5173
+
+[services.env]
+PORT = "5173"
+BASE_PATH = "/"
+
+[services.development]
+run = "pnpm --filter @workspace/edu-platform run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/edu-platform", "run", "build" ]
+publicDir = "artifacts/edu-platform/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

@@ -1,0 +1,1514 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: EduMisr - Online Education Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: courses
+    description: Course management
+  - name: lectures
+    description: Lecture management
+  - name: enrollments
+    description: Student enrollments
+  - name: messages
+    description: Messaging system
+  - name: assignments
+    description: Assignment management
+  - name: progress
+    description: Learning progress tracking
+  - name: dashboard
+    description: Dashboard and analytics
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [student, teacher, parent, admin]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # COURSES
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List all courses
+      parameters:
+        - name: subject
+          in: query
+          schema:
+            type: string
+        - name: gradeLevel
+          in: query
+          schema:
+            type: string
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseListResponse"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseBody"
+      responses:
+        "201":
+          description: Created course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get course details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseDetail"
+    patch:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCourseBody"
+      responses:
+        "200":
+          description: Updated course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # LECTURES
+  /lectures:
+    get:
+      operationId: listLectures
+      tags: [lectures]
+      summary: List lectures
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [upcoming, live, recorded]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of lectures
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LectureListResponse"
+    post:
+      operationId: createLecture
+      tags: [lectures]
+      summary: Create a lecture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLectureBody"
+      responses:
+        "201":
+          description: Created lecture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lecture"
+
+  /lectures/{id}:
+    get:
+      operationId: getLecture
+      tags: [lectures]
+      summary: Get lecture details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lecture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lecture"
+    patch:
+      operationId: updateLecture
+      tags: [lectures]
+      summary: Update a lecture
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLectureBody"
+      responses:
+        "200":
+          description: Updated lecture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lecture"
+
+  /lectures/{id}/join:
+    post:
+      operationId: joinLecture
+      tags: [lectures]
+      summary: Join a live lecture
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Join token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinLectureResponse"
+
+  # ENROLLMENTS
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [enrollments]
+      summary: List enrollments
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, completed, dropped]
+      responses:
+        "200":
+          description: List of enrollments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrollmentListResponse"
+    post:
+      operationId: createEnrollment
+      tags: [enrollments]
+      summary: Enroll a student in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnrollmentBody"
+      responses:
+        "201":
+          description: Enrollment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /enrollments/{id}:
+    delete:
+      operationId: deleteEnrollment
+      tags: [enrollments]
+      summary: Unenroll from a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Unenrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # MESSAGES
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages in a channel
+      parameters:
+        - name: channelId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageListResponse"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /channels:
+    get:
+      operationId: listChannels
+      tags: [messages]
+      summary: List channels for current user
+      responses:
+        "200":
+          description: Channels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelListResponse"
+    post:
+      operationId: createChannel
+      tags: [messages]
+      summary: Create a channel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChannelBody"
+      responses:
+        "201":
+          description: Channel created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+
+  # ASSIGNMENTS
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List assignments
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, submitted, graded]
+      responses:
+        "200":
+          description: Assignments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentListResponse"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Create an assignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentBody"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    get:
+      operationId: getAssignment
+      tags: [assignments]
+      summary: Get assignment details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}/submit:
+    post:
+      operationId: submitAssignment
+      tags: [assignments]
+      summary: Submit an assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAssignmentBody"
+      responses:
+        "200":
+          description: Assignment submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  /assignments/{id}/grade:
+    post:
+      operationId: gradeSubmission
+      tags: [assignments]
+      summary: Grade a submission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeSubmissionBody"
+      responses:
+        "200":
+          description: Graded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  # PROGRESS
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get learning progress for a student
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressListResponse"
+
+  /progress/lecture:
+    post:
+      operationId: markLectureWatched
+      tags: [progress]
+      summary: Mark a lecture as watched
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkWatchedBody"
+      responses:
+        "200":
+          description: Marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # DASHBOARD (wow endpoints)
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get platform-wide stats
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/student-summary:
+    get:
+      operationId: getStudentSummary
+      tags: [dashboard]
+      summary: Get summary for a student (enrolled courses, progress, upcoming lectures)
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentSummary"
+
+  /dashboard/upcoming-lectures:
+    get:
+      operationId: getUpcomingLectures
+      tags: [dashboard]
+      summary: Get upcoming lectures for a user
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Upcoming lectures
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LectureListResponse"
+
+  /dashboard/teacher-stats:
+    get:
+      operationId: getTeacherStats
+      tags: [dashboard]
+      summary: Stats for a teacher (total students, courses, submissions)
+      parameters:
+        - name: teacherId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Teacher stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherStats"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent activity feed for a user
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityListResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    # AUTH
+    RegisterBody:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, parent, admin]
+        phone:
+          type: string
+        gradeLevel:
+          type: string
+        subject:
+          type: string
+        parentId:
+          type: integer
+
+    LoginBody:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # USER
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, parent, admin]
+        phone:
+          type: string
+        gradeLevel:
+          type: string
+        subject:
+          type: string
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        parentId:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        gradeLevel:
+          type: string
+        subject:
+          type: string
+
+    UserListResponse:
+      type: object
+      required: [users, total, page, limit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # COURSE
+    Course:
+      type: object
+      required: [id, title, teacherId, subject, gradeLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: string
+        thumbnailUrl:
+          type: string
+        price:
+          type: number
+        isPublished:
+          type: boolean
+        enrollmentCount:
+          type: integer
+        lectureCount:
+          type: integer
+        createdAt:
+          type: string
+
+    CourseDetail:
+      allOf:
+        - $ref: "#/components/schemas/Course"
+        - type: object
+          properties:
+            lectures:
+              type: array
+              items:
+                $ref: "#/components/schemas/Lecture"
+            teacher:
+              $ref: "#/components/schemas/User"
+
+    CreateCourseBody:
+      type: object
+      required: [title, subject, gradeLevel]
+      properties:
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: string
+        thumbnailUrl:
+          type: string
+        price:
+          type: number
+        isPublished:
+          type: boolean
+
+    UpdateCourseBody:
+      type: object
+      properties:
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: string
+        thumbnailUrl:
+          type: string
+        price:
+          type: number
+        isPublished:
+          type: boolean
+
+    CourseListResponse:
+      type: object
+      required: [courses, total, page, limit]
+      properties:
+        courses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # LECTURE
+    Lecture:
+      type: object
+      required: [id, courseId, title, status, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        teacherName:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [upcoming, live, recorded]
+        scheduledAt:
+          type: string
+        duration:
+          type: integer
+        recordingUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        viewerCount:
+          type: integer
+        createdAt:
+          type: string
+
+    CreateLectureBody:
+      type: object
+      required: [courseId, title, scheduledAt]
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        scheduledAt:
+          type: string
+        duration:
+          type: integer
+        recordingUrl:
+          type: string
+
+    UpdateLectureBody:
+      type: object
+      properties:
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [upcoming, live, recorded]
+        scheduledAt:
+          type: string
+        duration:
+          type: integer
+        recordingUrl:
+          type: string
+
+    JoinLectureResponse:
+      type: object
+      required: [lectureId, roomToken, roomUrl]
+      properties:
+        lectureId:
+          type: integer
+        roomToken:
+          type: string
+        roomUrl:
+          type: string
+
+    LectureListResponse:
+      type: object
+      required: [lectures, total]
+      properties:
+        lectures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lecture"
+        total:
+          type: integer
+
+    # ENROLLMENT
+    Enrollment:
+      type: object
+      required: [id, studentId, courseId, status, enrolledAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        status:
+          type: string
+          enum: [active, completed, dropped]
+        progress:
+          type: number
+        enrolledAt:
+          type: string
+
+    CreateEnrollmentBody:
+      type: object
+      required: [studentId, courseId]
+      properties:
+        studentId:
+          type: integer
+        courseId:
+          type: integer
+
+    EnrollmentListResponse:
+      type: object
+      required: [enrollments, total]
+      properties:
+        enrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Enrollment"
+        total:
+          type: integer
+
+    # MESSAGES
+    ChatMessage:
+      type: object
+      required: [id, channelId, senderId, content, createdAt]
+      properties:
+        id:
+          type: integer
+        channelId:
+          type: integer
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        senderAvatar:
+          type: string
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, image, file, announcement]
+        createdAt:
+          type: string
+
+    SendMessageBody:
+      type: object
+      required: [channelId, content]
+      properties:
+        channelId:
+          type: integer
+        content:
+          type: string
+        messageType:
+          type: string
+          enum: [text, image, file, announcement]
+
+    MessageListResponse:
+      type: object
+      required: [messages, total]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        total:
+          type: integer
+
+    Channel:
+      type: object
+      required: [id, name, type, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: string
+        type:
+          type: string
+          enum: [course, direct, announcement]
+        courseId:
+          type: integer
+        memberCount:
+          type: integer
+        lastMessage:
+          type: string
+        lastMessageAt:
+          type: string
+        createdAt:
+          type: string
+
+    CreateChannelBody:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        type:
+          type: string
+          enum: [course, direct, announcement]
+        courseId:
+          type: integer
+        memberIds:
+          type: array
+          items:
+            type: integer
+
+    ChannelListResponse:
+      type: object
+      required: [channels]
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+
+    # ASSIGNMENTS
+    Assignment:
+      type: object
+      required: [id, courseId, title, dueDate, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+        maxScore:
+          type: number
+        submissionCount:
+          type: integer
+        gradedCount:
+          type: integer
+        createdAt:
+          type: string
+
+    CreateAssignmentBody:
+      type: object
+      required: [courseId, title, dueDate]
+      properties:
+        courseId:
+          type: integer
+        title:
+          type: string
+        titleAr:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+        maxScore:
+          type: number
+
+    Submission:
+      type: object
+      required: [id, assignmentId, studentId, submittedAt]
+      properties:
+        id:
+          type: integer
+        assignmentId:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        content:
+          type: string
+        fileUrl:
+          type: string
+        score:
+          type: number
+        feedback:
+          type: string
+        status:
+          type: string
+          enum: [submitted, graded]
+        submittedAt:
+          type: string
+        gradedAt:
+          type: string
+
+    SubmitAssignmentBody:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+        fileUrl:
+          type: string
+
+    GradeSubmissionBody:
+      type: object
+      required: [submissionId, score]
+      properties:
+        submissionId:
+          type: integer
+        score:
+          type: number
+        feedback:
+          type: string
+
+    AssignmentListResponse:
+      type: object
+      required: [assignments, total]
+      properties:
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+        total:
+          type: integer
+
+    # PROGRESS
+    LectureProgress:
+      type: object
+      required: [id, studentId, lectureId, watched]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        lectureId:
+          type: integer
+        lectureTitle:
+          type: string
+        courseId:
+          type: integer
+        watched:
+          type: boolean
+        watchedAt:
+          type: string
+        watchDuration:
+          type: integer
+
+    MarkWatchedBody:
+      type: object
+      required: [lectureId]
+      properties:
+        lectureId:
+          type: integer
+        watchDuration:
+          type: integer
+
+    ProgressListResponse:
+      type: object
+      required: [progress]
+      properties:
+        progress:
+          type: array
+          items:
+            $ref: "#/components/schemas/LectureProgress"
+
+    # DASHBOARD
+    DashboardStats:
+      type: object
+      required: [totalStudents, totalTeachers, totalCourses, totalLectures, activeLiveLectures, totalEnrollments]
+      properties:
+        totalStudents:
+          type: integer
+        totalTeachers:
+          type: integer
+        totalCourses:
+          type: integer
+        totalLectures:
+          type: integer
+        activeLiveLectures:
+          type: integer
+        totalEnrollments:
+          type: integer
+        topCourses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+
+    StudentSummary:
+      type: object
+      required: [student, enrolledCourses, upcomingLectures, pendingAssignments, overallProgress]
+      properties:
+        student:
+          $ref: "#/components/schemas/User"
+        enrolledCourses:
+          type: integer
+        completedCourses:
+          type: integer
+        upcomingLectures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lecture"
+        pendingAssignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assignment"
+        overallProgress:
+          type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+
+    TeacherStats:
+      type: object
+      required: [totalStudents, totalCourses, totalLectures, pendingGrading, averageRating]
+      properties:
+        totalStudents:
+          type: integer
+        totalCourses:
+          type: integer
+        totalLectures:
+          type: integer
+        pendingGrading:
+          type: integer
+        averageRating:
+          type: number
+        courseBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+
+    Activity:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [enrollment, lecture_watched, assignment_submitted, assignment_graded, message_sent, course_completed]
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        userId:
+          type: integer
+        userName:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        createdAt:
+          type: string
+
+    ActivityListResponse:
+      type: object
+      required: [activities]
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
