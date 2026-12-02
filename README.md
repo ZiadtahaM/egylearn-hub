@@ -1,5 +1,7 @@
 # EGYLearn-Hub
 
+**Live demo:** https://ziadtaham.github.io/egylearn-hub/
+
 A fullstack educational platform and learning management system (LMS) designed for structured course delivery, student tracking, assignments, and academic messaging.
 
 ## Overview
