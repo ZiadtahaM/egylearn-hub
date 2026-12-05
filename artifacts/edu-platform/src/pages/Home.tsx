@@ -207,7 +207,7 @@ function QuickJoinWidget({ isAuthenticated }: { isAuthenticated: boolean }) {
     <div className="bg-gradient-to-br from-primary to-primary/80 rounded-xl p-4 text-primary-foreground">
       <GraduationCap className="w-8 h-8 mb-3 opacity-80" />
       <h3 className="font-bold text-base mb-1">Join EduMisr</h3>
-      <p className="text-xs opacity-80 mb-3">Thousands of Egyptian students learning together</p>
+      <p className="text-xs opacity-80 mb-3">Sample courses and lectures for this demo</p>
       <Link href="/register">
         <Button size="sm" className="w-full bg-white text-primary hover:bg-white/90 font-semibold text-xs h-8 rounded-full">
           Create Free Account
@@ -284,7 +284,7 @@ export default function Home() {
             <div className="absolute -bottom-6 -left-6 w-28 h-28 bg-secondary/20 rounded-full" />
             <div className="relative">
               <Badge className="bg-secondary text-secondary-foreground text-xs mb-3 font-bold px-3 rounded-full">
-                🇪🇬 #1 Platform in Egypt
+                A learning platform demo
               </Badge>
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2 leading-tight">
                 Learn Smarter.<br />
